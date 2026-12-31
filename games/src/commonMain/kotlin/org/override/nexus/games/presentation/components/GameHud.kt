@@ -28,6 +28,8 @@ internal fun GameHud(
     title: String,
     subtitle: String,
     ruleBadge: String,
+    soundEnabled: Boolean,
+    onToggleSound: () -> Unit,
     onRestart: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -50,30 +52,36 @@ internal fun GameHud(
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                modifier = Modifier.weight(1f).padding(end = 6.dp),
             )
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
                         .background(Color(0xFF292524), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 9.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = ruleBadge,
                         color = Color(0xFFFBBF24),
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
                     )
                 }
+                TextButton(onClick = onToggleSound) {
+                    Text(
+                        text = if (soundEnabled) "🔊" else "🔇",
+                        fontSize = 15.sp,
+                    )
+                }
                 TextButton(onClick = onRestart) {
-                    Text("Reiniciar", color = Color(0xFFE2E8F0), fontSize = 13.sp)
+                    Text("Reiniciar", color = Color(0xFFE2E8F0), fontSize = 12.sp)
                 }
                 TextButton(onClick = onBack) {
-                    Text("Salir", color = Color(0xFFE2E8F0), fontSize = 13.sp)
+                    Text("Salir", color = Color(0xFFE2E8F0), fontSize = 12.sp)
                 }
             }
         }

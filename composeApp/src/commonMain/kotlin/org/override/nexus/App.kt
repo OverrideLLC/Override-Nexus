@@ -34,8 +34,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
+import org.override.nexus.games.levels.LevelCatalog
 import org.override.nexus.games.presentation.GameScreen
 import org.override.nexus.games.presentation.LevelSelectScreen
+import org.override.nexus.shared.storage.rememberProgressStore
 
 @Serializable
 private data object HomeRoute : NavKey
@@ -61,8 +63,15 @@ fun App() {
                 ),
                 entryProvider = entryProvider {
                     entry<HomeRoute> {
+                        val progressStore = rememberProgressStore()
+                        val completedIds = remember { progressStore.loadCompletedRoomIds() }
+                        val firstIncomplete = remember(completedIds) {
+                            LevelCatalog.all.indexOfFirst { it.id !in completedIds }.takeIf { it >= 0 } ?: 0
+                        }
                         HomeScreen(
-                            onPlay = { backStack.add(GameRoute(levelIndex = 0)) },
+                            completedCount = LevelCatalog.all.count { it.id in completedIds },
+                            totalCount = LevelCatalog.all.size,
+                            onPlay = { backStack.add(GameRoute(levelIndex = firstIncomplete)) },
                             onSelectLevel = { backStack.add(LevelSelectRoute) },
                         )
                     }
@@ -86,6 +95,8 @@ fun App() {
 
 @Composable
 private fun HomeScreen(
+    completedCount: Int,
+    totalCount: Int,
     onPlay: () -> Unit,
     onSelectLevel: () -> Unit,
 ) {
@@ -111,8 +122,12 @@ private fun HomeScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Aprende lógica jugando · 4 alas · 15 salas",
-                color = Color(0xFFCBD5E1),
+                text = if (completedCount > 0) {
+                    "Progreso: $completedCount / $totalCount salas completadas"
+                } else {
+                    "Aprende lógica jugando · 4 alas · $totalCount salas"
+                },
+                color = if (completedCount == totalCount && totalCount > 0) Color(0xFF34D399) else Color(0xFFCBD5E1),
                 fontSize = 15.sp,
                 textAlign = TextAlign.Center,
             )
@@ -123,7 +138,7 @@ private fun HomeScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF34D399)),
                 ) {
                     Text(
-                        text = "Jugar",
+                        text = if (completedCount in 1 until totalCount) "Continuar" else "Jugar",
                         color = Color(0xFF0F172A),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,

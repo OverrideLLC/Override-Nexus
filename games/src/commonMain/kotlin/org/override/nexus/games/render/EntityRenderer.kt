@@ -145,19 +145,31 @@ internal fun DrawScope.drawEntitiesLayer(
         )
     }
 
-    // Jugador (marcador visual hasta integrar hojas de sprites)
+    // Jugador (pequeño autómata con antena luminosa hasta integrar hojas de sprites)
     val p = simulation.player
     val px = vp.toX(p.x)
     val py = vp.toY(p.y)
     val pw = p.width * scale
     val ph = p.height * scale
+    // Antena superior
+    val antennaX = px + pw * 0.5f
+    drawLine(Color(0xFF7DD3FC), Offset(antennaX, py), Offset(antennaX, py - scale * 0.16f), strokeWidth = scale * 0.05f, cap = StrokeCap.Round)
+    drawCircle(GamePalette.WireOn, radius = scale * 0.065f, center = Offset(antennaX, py - scale * 0.19f))
+    // Cuerpo con borde sutil
     drawRoundRect(GamePalette.PlayerBody, Offset(px, py), Size(pw, ph), CornerRadius(scale * 0.16f))
-    val eyeOffsetX = if (p.facingRight) pw * 0.56f else pw * 0.2f
+    drawRoundRect(Color(0xFF7DD3FC), Offset(px, py), Size(pw, ph), CornerRadius(scale * 0.16f), style = Stroke(width = scale * 0.04f))
+    val eyeOffsetX = if (p.facingRight) pw * 0.54f else pw * 0.18f
     drawRoundRect(
         color = GamePalette.PlayerVisor,
         topLeft = Offset(px + eyeOffsetX, py + ph * 0.22f),
-        size = Size(pw * 0.26f, ph * 0.2f),
+        size = Size(pw * 0.28f, ph * 0.2f),
         cornerRadius = CornerRadius(scale * 0.06f),
+    )
+    // Brillo pequeño en el visor
+    drawCircle(
+        color = Color(0xFF7DD3FC),
+        radius = scale * 0.032f,
+        center = Offset(px + eyeOffsetX + pw * (if (p.facingRight) 0.18f else 0.10f), py + ph * 0.3f),
     )
 
     // Partículas activas

@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -30,6 +31,7 @@ import org.override.nexus.games.presentation.components.InteractionPrompt
 import org.override.nexus.games.presentation.components.LevelCompleteOverlay
 import org.override.nexus.games.render.GameCanvas
 import org.override.nexus.games.render.GamePalette
+import org.override.nexus.shared.storage.rememberProgressStore
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -50,7 +52,9 @@ fun GameScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val level = uiState.currentLevel
-    val feedback = rememberGameFeedback()
+    val progressStore = rememberProgressStore()
+    var soundEnabled by remember { mutableStateOf(true) }
+    val feedback = rememberGameFeedback(soundEnabled = { soundEnabled })
 
     val simulation = remember(uiState.levelIndex) {
         PlatformerSimulation(
@@ -96,7 +100,10 @@ fun GameScreen(
                     camera = camera,
                     particles = particles,
                     feedback = feedback,
-                    onLevelCompleted = viewModel::onLevelCompleted,
+                    onLevelCompleted = {
+                        progressStore.markCompleted(level.id)
+                        viewModel.onLevelCompleted()
+                    },
                 )
 
                 particles.update(dt)
@@ -135,6 +142,8 @@ fun GameScreen(
             title = level.title,
             subtitle = level.subtitle,
             ruleBadge = level.ruleBadge,
+            soundEnabled = soundEnabled,
+            onToggleSound = { soundEnabled = !soundEnabled },
             onRestart = {
                 simulation.reset()
                 particles.clear()

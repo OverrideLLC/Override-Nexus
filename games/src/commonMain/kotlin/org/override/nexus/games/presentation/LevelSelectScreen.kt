@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +37,7 @@ import org.override.nexus.games.levels.Ala3Levels
 import org.override.nexus.games.levels.Ala4Levels
 import org.override.nexus.games.levels.LevelCatalog
 import org.override.nexus.games.render.GamePalette
+import org.override.nexus.shared.storage.rememberProgressStore
 
 private data class WingSection(
     val title: String,
@@ -43,7 +46,7 @@ private data class WingSection(
 )
 
 /**
- * Selector de alas y salas para acceder directamente a cualquiera de las 15 pruebas.
+ * Selector de alas y salas con progreso persistido para las 15 pruebas.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -51,6 +54,11 @@ fun LevelSelectScreen(
     onSelectLevel: (Int) -> Unit,
     onBack: () -> Unit,
 ) {
+    val progressStore = rememberProgressStore()
+    val completedIds = remember { progressStore.loadCompletedRoomIds() }
+    val totalRooms = LevelCatalog.all.size
+    val completedCount = LevelCatalog.all.count { it.id in completedIds }
+
     val wings = listOf(
         WingSection("Ala 1 · El Almacén", "Asignación de variables", Ala1Levels.rooms),
         WingSection("Ala 2 · Los Pasillos Oscuros", "Compuertas binarias y memoria", Ala2Levels.rooms),
@@ -79,8 +87,8 @@ fun LevelSelectScreen(
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Text(
-                    text = "${LevelCatalog.all.size} salas en 4 alas",
-                    color = Color(0xFF94A3B8),
+                    text = "$completedCount / $totalRooms completadas",
+                    color = if (completedCount == totalRooms) GamePalette.DoorOpenGlow else Color(0xFF94A3B8),
                     fontSize = 13.sp,
                 )
             }
@@ -89,7 +97,15 @@ fun LevelSelectScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+        LinearProgressIndicator(
+            progress = { if (totalRooms > 0) completedCount.toFloat() / totalRooms else 0f },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            color = GamePalette.DoorOpenGlow,
+            trackColor = GamePalette.RoomWall,
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         wings.forEach { wing ->
             Text(
@@ -114,6 +130,7 @@ fun LevelSelectScreen(
                     RoomChip(
                         badge = room.ruleBadge,
                         roomNumber = globalIndex + 1,
+                        completed = room.id in completedIds,
                         onClick = { if (globalIndex >= 0) onSelectLevel(globalIndex) },
                     )
                 }
@@ -128,21 +145,25 @@ fun LevelSelectScreen(
 private fun RoomChip(
     badge: String,
     roomNumber: Int,
+    completed: Boolean,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
+    val borderColor = if (completed) GamePalette.DoorOpenGlow else GamePalette.StoneTop
+    val bgColor = if (completed) Color(0xFF122C29) else GamePalette.RoomWall
+
     Box(
         modifier = Modifier
             .clip(shape)
-            .background(GamePalette.RoomWall)
-            .border(1.5.dp, GamePalette.StoneTop, shape)
+            .background(bgColor)
+            .border(1.5.dp, borderColor, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = badge,
-                color = GamePalette.WireOn,
+                text = if (completed) "$badge ✓" else badge,
+                color = if (completed) GamePalette.DoorOpenGlow else GamePalette.WireOn,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold,
             )
