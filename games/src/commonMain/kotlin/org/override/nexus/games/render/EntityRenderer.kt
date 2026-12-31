@@ -83,7 +83,7 @@ internal fun DrawScope.drawEntitiesLayer(
                 drawCenteredLabel(
                     textMeasurer = textMeasurer,
                     text = trigger.def.label,
-                    center = Offset(tx + tw * 0.5f, ty - scale * 0.24f),
+                    center = Offset(tx + tw * 0.5f, ty - scale * 0.36f),
                     color = baseColor,
                     fontSizeSp = (scale * 0.26f).coerceIn(10f, 18f),
                 )
@@ -116,7 +116,7 @@ internal fun DrawScope.drawEntitiesLayer(
         drawCenteredLabel(
             textMeasurer = textMeasurer,
             text = "${slot.def.label} = $valueText",
-            center = Offset(sx + sw * 0.5f, sy - scale * 0.98f),
+            center = Offset(sx + sw * 0.5f, sy - scale * 1.42f),
             color = if (slot.hasBox) GamePalette.SlotActive else GamePalette.LabelText,
             fontSizeSp = (scale * 0.24f).coerceIn(10f, 16f),
         )

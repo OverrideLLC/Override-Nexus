@@ -16,11 +16,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Barra superior minimalista con título, pista corta, insignia de regla y acciones básicas.
+ * Barra superior minimalista con título, insignia de regla, acciones y subtítulo a todo lo ancho.
  */
 @Composable
 internal fun GameHud(
@@ -31,50 +32,56 @@ internal fun GameHud(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .safeDrawingPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
+            .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 16.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
-            Text(
-                text = subtitle,
-                color = Color(0xFFCBD5E1),
-                fontSize = 12.sp,
-            )
-        }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .background(Color(0xFF292524), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = ruleBadge,
-                    color = Color(0xFFFBBF24),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-            }
-            TextButton(onClick = onRestart) {
-                Text("Reiniciar", color = Color(0xFFE2E8F0))
-            }
-            TextButton(onClick = onBack) {
-                Text("Salir", color = Color(0xFFE2E8F0))
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFF292524), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = ruleBadge,
+                        color = Color(0xFFFBBF24),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+                TextButton(onClick = onRestart) {
+                    Text("Reiniciar", color = Color(0xFFE2E8F0), fontSize = 13.sp)
+                }
+                TextButton(onClick = onBack) {
+                    Text("Salir", color = Color(0xFFE2E8F0), fontSize = 13.sp)
+                }
             }
         }
+        Text(
+            text = subtitle,
+            color = Color(0xFFCBD5E1),
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+        )
     }
 }

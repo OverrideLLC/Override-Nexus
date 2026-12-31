@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +54,7 @@ fun App() {
 
             NavDisplay(
                 backStack = backStack,
-                onBack = { if (backStack.size > 1) backStack.removeLast() },
+                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
@@ -66,13 +69,13 @@ fun App() {
                     entry<LevelSelectRoute> {
                         LevelSelectScreen(
                             onSelectLevel = { index -> backStack.add(GameRoute(levelIndex = index)) },
-                            onBack = { if (backStack.size > 1) backStack.removeLast() },
+                            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
                         )
                     }
                     entry<GameRoute> { route ->
                         GameScreen(
                             initialLevelIndex = route.levelIndex,
-                            onBack = { if (backStack.size > 1) backStack.removeLast() },
+                            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
                         )
                     }
                 },
@@ -90,10 +93,12 @@ private fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF111622))
+            .safeDrawingPadding()
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
