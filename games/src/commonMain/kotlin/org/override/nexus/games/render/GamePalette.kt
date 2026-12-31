@@ -25,6 +25,8 @@ internal object GamePalette {
     val BridgeOn = Color(0xFFF59E0B)
     val BoxBody = Color(0xFF92400E)
     val BoxBorder = Color(0xFFF59E0B)
+    val SlotIdle = Color(0xFF475569)
+    val SlotActive = Color(0xFF38BDF8)
     val PlayerBody = Color(0xFF38BDF8)
     val PlayerVisor = Color(0xFF0F172A)
     val LeverOn = Color(0xFFF59E0B)

@@ -18,6 +18,7 @@ import org.override.nexus.games.engine.render.WorldViewport
 internal fun DrawScope.drawLogicLayer(
     level: LevelDef,
     signals: Map<String, Boolean>,
+    slotValues: Map<String, Int?>,
     vp: WorldViewport,
     wirePath: Path,
     textMeasurer: TextMeasurer,
@@ -71,6 +72,38 @@ internal fun DrawScope.drawLogicLayer(
             center = Offset(vp.toX(gate.pos.x), vp.toY(gate.pos.y)),
             color = if (isLit) GamePalette.WireOn else GamePalette.LabelText,
             fontSizeSp = (scale * 0.34f).coerceIn(11f, 24f),
+        )
+    }
+
+    // Placas de comparación en vivo (ej. "5 >= 5" o "— >= 5")
+    for (compare in level.compareDisplays) {
+        val isLit = signals[compare.nodeId] == true
+        val currentText = slotValues[compare.variableName]?.toString() ?: "—"
+        val label = "$currentText ${compare.opSymbol} ${compare.threshold}"
+        val cw = 2.6f * scale
+        val ch = 1.05f * scale
+        val cx = vp.toX(compare.pos.x) - cw * 0.5f
+        val cy = vp.toY(compare.pos.y) - ch * 0.5f
+
+        drawRoundRect(
+            color = if (isLit) GamePalette.GateBodyOn else GamePalette.GateBodyOff,
+            topLeft = Offset(cx, cy),
+            size = Size(cw, ch),
+            cornerRadius = CornerRadius(scale * 0.18f),
+        )
+        drawRoundRect(
+            color = if (isLit) GamePalette.WireOn else GamePalette.StoneTop,
+            topLeft = Offset(cx, cy),
+            size = Size(cw, ch),
+            cornerRadius = CornerRadius(scale * 0.18f),
+            style = Stroke(width = scale * 0.06f),
+        )
+        drawCenteredLabel(
+            textMeasurer = textMeasurer,
+            text = label,
+            center = Offset(vp.toX(compare.pos.x), vp.toY(compare.pos.y)),
+            color = if (isLit) GamePalette.WireOn else GamePalette.LabelText,
+            fontSizeSp = (scale * 0.32f).coerceIn(11f, 22f),
         )
     }
 }

@@ -14,25 +14,76 @@ import org.override.nexus.games.engine.math.Rect
 import org.override.nexus.games.engine.math.Vec2
 import org.override.nexus.games.logic.model.AndNode
 import org.override.nexus.games.logic.model.LatchNode
+import org.override.nexus.games.logic.model.NotNode
 import org.override.nexus.games.logic.model.OrNode
+import org.override.nexus.games.logic.model.WireNode
 import org.override.nexus.games.logic.model.XorNode
 
 /**
- * Catálogo inicial de salas jugables usadas para validar las mecánicas principales
- * del motor y el aprendizaje progresivo de compuertas.
+ * Ala 2 · Los Pasillos Oscuros: lógica binaria (encendido / apagado) y memoria básica.
+ * Incluye `WIRE`, `NOT`, `OR`, `AND`, `XOR` y `LATCH`.
  */
-object PrototypeLevels {
-    val all: List<LevelDef> = listOf(
-        levelOr(),
-        levelXor(),
-        levelLatch(),
-        levelAndBoxBridge(),
+object Ala2Levels {
+    val rooms: List<LevelDef> = listOf(
+        roomWire(),
+        roomNot(),
+        roomOr(),
+        roomAnd(),
+        roomXor(),
+        roomLatch(),
     )
 
-    /** Sala 1: enseña `OR` (cualquiera de las dos palancas, o ambas, abre la puerta). */
-    private fun levelOr(): LevelDef = LevelDef(
+    private fun roomWire(): LevelDef = LevelDef(
+        id = "ala2_wire",
+        title = "Ala 2 · El Primer Canal",
+        subtitle = "La señal se copia tal cual: enciende la palanca A para iluminar la puerta.",
+        ruleBadge = "WIRE",
+        world = WorldDef(
+            spawn = Vec2(1.4f, 6.2f),
+            platforms = buildList {
+                add(RoomBuilders.fullFloor())
+                addAll(RoomBuilders.standardSideWalls())
+            },
+            triggers = listOf(
+                TriggerDef("a", "A", Rect(5.5f, 6.7f, 0.9f, 0.9f), TriggerKind.LEVER),
+            ),
+            door = DoorDef("exit", Rect(13.8f, 5.4f, 1.0f, 2.2f), "gate_wire"),
+        ),
+        nodes = listOf(WireNode("gate_wire", "a")),
+        gateDisplays = listOf(GateDisplayDef("gate_wire", "WIRE", Vec2(10.0f, 3.0f))),
+        wires = listOf(
+            WireVisualDef("a", listOf(Vec2(5.95f, 7.1f), Vec2(5.95f, 3.0f), Vec2(9.05f, 3.0f))),
+            WireVisualDef("gate_wire", listOf(Vec2(10.95f, 3.0f), Vec2(14.3f, 3.0f), Vec2(14.3f, 5.4f))),
+        ),
+    )
+
+    private fun roomNot(): LevelDef = LevelDef(
+        id = "ala2_not",
+        title = "Ala 2 · El Llevacontrarias",
+        subtitle = "Siempre hace lo opuesto: apaga la palanca A para abrir la puerta.",
+        ruleBadge = "NOT",
+        world = WorldDef(
+            spawn = Vec2(1.4f, 6.2f),
+            platforms = buildList {
+                add(RoomBuilders.fullFloor())
+                addAll(RoomBuilders.standardSideWalls())
+            },
+            triggers = listOf(
+                TriggerDef("a", "A", Rect(5.5f, 6.7f, 0.9f, 0.9f), TriggerKind.LEVER, initialActive = true),
+            ),
+            door = DoorDef("exit", Rect(13.8f, 5.4f, 1.0f, 2.2f), "gate_not"),
+        ),
+        nodes = listOf(NotNode("gate_not", "a")),
+        gateDisplays = listOf(GateDisplayDef("gate_not", "NOT", Vec2(10.0f, 3.0f))),
+        wires = listOf(
+            WireVisualDef("a", listOf(Vec2(5.95f, 7.1f), Vec2(5.95f, 3.0f), Vec2(9.05f, 3.0f))),
+            WireVisualDef("gate_not", listOf(Vec2(10.95f, 3.0f), Vec2(14.3f, 3.0f), Vec2(14.3f, 5.4f))),
+        ),
+    )
+
+    private fun roomOr(): LevelDef = LevelDef(
         id = "ala2_or",
-        title = "Sala 1 · El Patio de los Dos Botones",
+        title = "Ala 2 · El Patio de los Dos Botones",
         subtitle = "Con que una palanca (o las dos) se encienda, la puerta se abre.",
         ruleBadge = "OR",
         world = WorldDef(
@@ -58,10 +109,44 @@ object PrototypeLevels {
         ),
     )
 
-    /** Sala 2: enseña `XOR` partiendo con ambas encendidas para destacar la diferencia con `OR`. */
-    private fun levelXor(): LevelDef = LevelDef(
+    private fun roomAnd(): LevelDef = LevelDef(
+        id = "ala2_and",
+        title = "Ala 2 · La Caja y el Puente",
+        subtitle = "Empuja la caja sobre A y enciende B al mismo tiempo para abrir el puente y la puerta.",
+        ruleBadge = "AND",
+        world = WorldDef(
+            spawn = Vec2(1.4f, 6.2f),
+            platforms = buildList {
+                add(PlatformDef(Rect(0f, RoomBuilders.FLOOR_Y, 9.6f, RoomBuilders.FLOOR_HEIGHT)))
+                add(PlatformDef(Rect(12.4f, RoomBuilders.FLOOR_Y, 3.6f, RoomBuilders.FLOOR_HEIGHT)))
+                addAll(RoomBuilders.standardSideWalls())
+                add(RoomBuilders.oneWayPlatform(6.2f, 5.6f, 2.8f, 0.35f))
+            },
+            boxes = listOf(
+                PushableBoxDef("box1", "A", Rect(2.8f, 6.82f, 0.78f, 0.78f), value = 1),
+            ),
+            triggers = listOf(
+                TriggerDef("plate_a", "A", Rect(5.0f, 7.38f, 1.3f, 0.22f), TriggerKind.PLATE),
+                TriggerDef("lever_b", "B", Rect(7.2f, 4.7f, 0.9f, 0.9f), TriggerKind.LEVER),
+            ),
+            bridges = listOf(
+                BridgeDef("bridge1", Rect(9.6f, RoomBuilders.FLOOR_Y, 2.8f, 0.45f), "gate_and"),
+            ),
+            door = DoorDef("exit", Rect(13.8f, 5.4f, 1.0f, 2.2f), "gate_and"),
+        ),
+        nodes = listOf(AndNode("gate_and", "plate_a", "lever_b")),
+        gateDisplays = listOf(GateDisplayDef("gate_and", "AND", Vec2(11.0f, 3.0f))),
+        wires = listOf(
+            WireVisualDef("plate_a", listOf(Vec2(5.65f, 7.38f), Vec2(5.65f, 2.75f), Vec2(10.05f, 2.75f))),
+            WireVisualDef("lever_b", listOf(Vec2(7.65f, 5.1f), Vec2(7.65f, 3.25f), Vec2(10.05f, 3.25f))),
+            WireVisualDef("gate_and", listOf(Vec2(11.95f, 3.0f), Vec2(14.3f, 3.0f), Vec2(14.3f, 5.4f))),
+            WireVisualDef("gate_and", listOf(Vec2(11.0f, 3.55f), Vec2(11.0f, 7.6f))),
+        ),
+    )
+
+    private fun roomXor(): LevelDef = LevelDef(
         id = "ala2_xor",
-        title = "Sala 2 · El Puente Celoso",
+        title = "Ala 2 · El Puente Celoso",
         subtitle = "Solo abre si una palanca está encendida y la otra apagada. ¡No las dos!",
         ruleBadge = "XOR",
         world = WorldDef(
@@ -87,11 +172,10 @@ object PrototypeLevels {
         ),
     )
 
-    /** Sala 3: enseña `LATCH` mostrando memoria de estado tras soltar la placa `ON`. */
-    private fun levelLatch(): LevelDef = LevelDef(
+    private fun roomLatch(): LevelDef = LevelDef(
         id = "ala2_latch",
-        title = "Sala 3 · La Cámara del Recuerdo",
-        subtitle = "Pisa ENCENDER y aléjate: la luz se queda guardada hasta pisar APAGAR.",
+        title = "Ala 2 · La Cámara del Recuerdo",
+        subtitle = "Pisa ON y aléjate: la luz se queda guardada hasta pisar OFF.",
         ruleBadge = "LATCH",
         world = WorldDef(
             spawn = Vec2(1.4f, 6.2f),
@@ -114,42 +198,6 @@ object PrototypeLevels {
             WireVisualDef("set", listOf(Vec2(4.0f, 5.28f), Vec2(4.0f, 2.75f), Vec2(10.65f, 2.75f))),
             WireVisualDef("reset", listOf(Vec2(9.0f, 5.28f), Vec2(9.0f, 3.25f), Vec2(10.65f, 3.25f))),
             WireVisualDef("gate_latch", listOf(Vec2(12.55f, 3.0f), Vec2(14.3f, 3.0f), Vec2(14.3f, 5.4f))),
-        ),
-    )
-
-    /** Sala 4: combina `AND` con caja empujable, placa de presión y puente activable. */
-    private fun levelAndBoxBridge(): LevelDef = LevelDef(
-        id = "ala2_and_box",
-        title = "Sala 4 · La Caja y el Puente",
-        subtitle = "Empuja la caja sobre la placa A y enciende la palanca B para abrir el puente y la puerta.",
-        ruleBadge = "AND",
-        world = WorldDef(
-            spawn = Vec2(1.4f, 6.2f),
-            platforms = buildList {
-                add(PlatformDef(Rect(0f, RoomBuilders.FLOOR_Y, 9.6f, RoomBuilders.FLOOR_HEIGHT)))
-                add(PlatformDef(Rect(12.4f, RoomBuilders.FLOOR_Y, 3.6f, RoomBuilders.FLOOR_HEIGHT)))
-                addAll(RoomBuilders.standardSideWalls())
-                add(RoomBuilders.oneWayPlatform(6.2f, 5.6f, 2.8f, 0.35f))
-            },
-            boxes = listOf(
-                PushableBoxDef("box1", "5", Rect(2.8f, 6.82f, 0.78f, 0.78f), value = 5),
-            ),
-            triggers = listOf(
-                TriggerDef("plate_a", "A", Rect(5.0f, 7.38f, 1.3f, 0.22f), TriggerKind.PLATE),
-                TriggerDef("lever_b", "B", Rect(7.2f, 4.7f, 0.9f, 0.9f), TriggerKind.LEVER),
-            ),
-            bridges = listOf(
-                BridgeDef("bridge1", Rect(9.6f, RoomBuilders.FLOOR_Y, 2.8f, 0.45f), "gate_and"),
-            ),
-            door = DoorDef("exit", Rect(13.8f, 5.4f, 1.0f, 2.2f), "gate_and"),
-        ),
-        nodes = listOf(AndNode("gate_and", "plate_a", "lever_b")),
-        gateDisplays = listOf(GateDisplayDef("gate_and", "AND", Vec2(11.0f, 3.0f))),
-        wires = listOf(
-            WireVisualDef("plate_a", listOf(Vec2(5.65f, 7.38f), Vec2(5.65f, 2.75f), Vec2(10.05f, 2.75f))),
-            WireVisualDef("lever_b", listOf(Vec2(7.65f, 5.1f), Vec2(7.65f, 3.25f), Vec2(10.05f, 3.25f))),
-            WireVisualDef("gate_and", listOf(Vec2(11.95f, 3.0f), Vec2(14.3f, 3.0f), Vec2(14.3f, 5.4f))),
-            WireVisualDef("gate_and", listOf(Vec2(11.0f, 3.55f), Vec2(11.0f, 7.6f))),
         ),
     )
 }

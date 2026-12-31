@@ -33,6 +33,18 @@ class GameViewModel : ViewModel() {
         }
     }
 
+    fun selectLevel(index: Int) {
+        _uiState.update { state ->
+            val clamped = index.coerceIn(0, state.totalLevels - 1)
+            state.copy(
+                levelIndex = clamped,
+                levelCompleted = false,
+                allCompleted = false,
+                nearbyPrompt = null,
+            )
+        }
+    }
+
     fun nextLevel() {
         _uiState.update { state ->
             val nextIndex = if (state.levelIndex < state.totalLevels - 1) {

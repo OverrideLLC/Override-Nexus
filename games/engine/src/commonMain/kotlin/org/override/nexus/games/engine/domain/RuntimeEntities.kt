@@ -91,3 +91,18 @@ class BridgeRuntime(val def: BridgeDef) {
     val isSolid: Boolean
         get() = if (def.solidWhenActive) active else !active
 }
+
+/** Estado en tiempo de ejecución de una ranura de variable / báscula. */
+class ValueSlotRuntime(val def: ValueSlotDef) {
+    var currentValue: Int? = def.defaultValue
+    var placedBoxId: String? = null
+
+    /** Indica si actualmente hay una caja ocupando la ranura. */
+    val hasBox: Boolean
+        get() = placedBoxId != null
+
+    fun reset() {
+        currentValue = def.defaultValue
+        placedBoxId = null
+    }
+}

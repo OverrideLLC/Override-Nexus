@@ -7,27 +7,32 @@ import org.override.nexus.games.engine.domain.InputState
 import org.override.nexus.games.engine.domain.PlayerState
 import org.override.nexus.games.engine.domain.SignalEvaluator
 import org.override.nexus.games.engine.domain.TriggerRuntime
+import org.override.nexus.games.engine.domain.ValueSlotRuntime
 import org.override.nexus.games.engine.domain.WorldDef
 import org.override.nexus.games.engine.domain.WorldMetrics
 
 /**
  * Fachada principal del motor de simulación 2D con paso fijo (*fixed timestep* a 60 Hz).
  *
- * Coordina [PhysicsSolver], [TriggerSystem] y el puerto [SignalEvaluator] sin conocer
- * reglas concretas de ningún juego ni depender de Compose UI.
+ * Coordina [PhysicsSolver], [TriggerSystem], [ValueSlotSystem] y el puerto [SignalEvaluator]
+ * sin conocer reglas concretas de ningún juego ni depender de Compose UI.
  */
 class PlatformerSimulation(
     val world: WorldDef,
     private val signalEvaluator: SignalEvaluator,
     private val physicsSolver: PhysicsSolver = PhysicsSolver(),
     private val triggerSystem: TriggerSystem = TriggerSystem(),
+    private val valueSlotSystem: ValueSlotSystem = ValueSlotSystem(),
 ) {
     val player: PlayerState = PlayerState(world.spawn)
     val triggers: List<TriggerRuntime> = world.triggers.map { TriggerRuntime(it) }
     val boxes: List<BoxRuntime> = world.boxes.map { BoxRuntime(it) }
     val bridges: List<BridgeRuntime> = world.bridges.map { BridgeRuntime(it) }
+    val slots: List<ValueSlotRuntime> = world.valueSlots.map { ValueSlotRuntime(it) }
 
     var signals: Map<String, Boolean> = emptyMap()
+        private set
+    var slotValues: Map<String, Int?> = emptyMap()
         private set
     var isDoorOpen: Boolean = false
         private set
@@ -41,6 +46,7 @@ class PlatformerSimulation(
     private var accumulator: Float = 0f
     private var prevJumpHeld: Boolean = false
     private val externalInputs: MutableMap<String, Boolean> = mutableMapOf()
+    private val externalVars: MutableMap<String, Int?> = mutableMapOf()
     private val eventQueue: ArrayDeque<GameEvent> = ArrayDeque()
 
     init {
@@ -61,6 +67,7 @@ class PlatformerSimulation(
         player.resetTo(world.spawn)
         triggers.forEach { it.reset() }
         boxes.forEach { it.reset() }
+        slots.forEach { it.reset() }
         signalEvaluator.reset()
         doorOpenProgress = 0f
         completed = false
@@ -135,6 +142,11 @@ class PlatformerSimulation(
             interactJustPressed = interactJustPressed,
             emit = emit,
         )
+        valueSlotSystem.update(
+            boxes = boxes,
+            slots = slots,
+            emit = emit,
+        )
         evaluateSignals(emitEvents = true)
 
         updateMechanismAnimations(dt)
@@ -159,7 +171,13 @@ class PlatformerSimulation(
         for (trigger in triggers) {
             externalInputs[trigger.def.id] = trigger.active
         }
-        val evaluated = signalEvaluator.evaluate(externalInputs)
+        externalVars.clear()
+        for (slot in slots) {
+            externalVars[slot.def.variableName] = slot.currentValue
+        }
+        slotValues = externalVars.toMap()
+
+        val evaluated = signalEvaluator.evaluate(externalInputs, externalVars)
         signals = evaluated
 
         val newDoorOpen = evaluated[world.door.signalId] == true

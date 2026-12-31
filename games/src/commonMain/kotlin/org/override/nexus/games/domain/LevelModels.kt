@@ -13,6 +13,17 @@ data class GateDisplayDef(
     val pos: Vec2,
 )
 
+/**
+ * Placa visual de comparación en vivo (por ejemplo: `peso >= 5` → `3 >= 5` o `5 >= 5`).
+ */
+data class CompareDisplayDef(
+    val nodeId: String,
+    val variableName: String,
+    val opSymbol: String,
+    val threshold: Int,
+    val pos: Vec2,
+)
+
 /** Trayectoria poligonal de un canal de luz conectado a la señal [sourceId]. */
 data class WireVisualDef(
     val sourceId: String,
@@ -20,7 +31,7 @@ data class WireVisualDef(
 )
 
 /**
- * Definición completa de una sala de *Override Nexus*.
+ * Definición completa de una sala de Override Nexus.
  * Une la geometría física ([world]), el circuito lógico ([nodes]) y su representación visual.
  */
 data class LevelDef(
@@ -32,6 +43,7 @@ data class LevelDef(
     val nodes: List<SignalNode>,
     val gateDisplays: List<GateDisplayDef>,
     val wires: List<WireVisualDef>,
+    val compareDisplays: List<CompareDisplayDef> = emptyList(),
     val initialVars: Map<String, Int> = emptyMap(),
 ) {
     /** Crea una instancia fresca de [SignalGraph] lista para simular la sala. */
@@ -46,6 +58,21 @@ fun SignalGraph.asEvaluator(initialVars: Map<String, Int> = emptyMap()): SignalE
     object : SignalEvaluator {
         override fun evaluate(externalInputs: Map<String, Boolean>): Map<String, Boolean> =
             this@asEvaluator.evaluate(externalInputs)
+
+        override fun evaluate(
+            externalInputs: Map<String, Boolean>,
+            externalVars: Map<String, Int?>,
+        ): Map<String, Boolean> {
+            // Sincroniza el estado de cada ranura/báscula con las variables del grafo.
+            for ((varName, value) in externalVars) {
+                if (value != null) {
+                    this@asEvaluator.assign(varName, value)
+                } else {
+                    this@asEvaluator.variables.remove(varName)
+                }
+            }
+            return this@asEvaluator.evaluate(externalInputs)
+        }
 
         override fun reset() {
             this@asEvaluator.reset(initialVars)

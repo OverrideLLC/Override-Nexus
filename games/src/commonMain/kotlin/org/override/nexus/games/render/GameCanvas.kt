@@ -49,7 +49,7 @@ fun GameCanvas(
         )
 
         drawEnvironmentLayer(level, simulation, viewport)
-        drawLogicLayer(level, simulation.signals, viewport, wirePath, textMeasurer)
+        drawLogicLayer(level, simulation.signals, simulation.slotValues, viewport, wirePath, textMeasurer)
         drawEntitiesLayer(simulation, particles, viewport, textMeasurer)
     }
 }

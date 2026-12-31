@@ -40,11 +40,17 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @Composable
 fun GameScreen(
+    initialLevelIndex: Int = 0,
     onBack: () -> Unit,
     viewModel: GameViewModel = koinViewModel(),
 ) {
+    LaunchedEffect(initialLevelIndex) {
+        viewModel.selectLevel(initialLevelIndex)
+    }
+
     val uiState by viewModel.uiState.collectAsState()
     val level = uiState.currentLevel
+    val feedback = rememberGameFeedback()
 
     val simulation = remember(uiState.levelIndex) {
         PlatformerSimulation(
@@ -89,6 +95,7 @@ fun GameScreen(
                     simulation = simulation,
                     camera = camera,
                     particles = particles,
+                    feedback = feedback,
                     onLevelCompleted = viewModel::onLevelCompleted,
                 )
 

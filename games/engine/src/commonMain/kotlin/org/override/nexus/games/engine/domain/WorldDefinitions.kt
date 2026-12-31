@@ -62,6 +62,21 @@ data class DoorDef(
 )
 
 /**
+ * Zona física (ranura de variable o báscula) que lee el valor de la caja colocada encima
+ * y lo comunica al evaluador lógico bajo el nombre de variable [variableName].
+ *
+ * @property defaultValue Valor usado cuando no hay ninguna caja colocada (o `null` si queda vacía).
+ */
+@Serializable
+data class ValueSlotDef(
+    val id: String,
+    val label: String,
+    val variableName: String,
+    val rect: Rect,
+    val defaultValue: Int? = null,
+)
+
+/**
  * Definición serializable completa de la geometría física de una sala.
  * Permite construir o cargar niveles desde código o JSON sin depender de UI ni lógica.
  */
@@ -73,6 +88,7 @@ data class WorldDef(
     val door: DoorDef,
     val boxes: List<PushableBoxDef> = emptyList(),
     val bridges: List<BridgeDef> = emptyList(),
+    val valueSlots: List<ValueSlotDef> = emptyList(),
     val worldWidth: Float = WorldMetrics.DEFAULT_WORLD_WIDTH,
     val worldHeight: Float = WorldMetrics.DEFAULT_WORLD_HEIGHT,
 )

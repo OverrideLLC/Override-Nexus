@@ -91,6 +91,37 @@ internal fun DrawScope.drawEntitiesLayer(
         }
     }
 
+    // Ranuras de variable / básculas
+    for (slot in simulation.slots) {
+        val r = slot.def.rect
+        val sx = vp.toX(r.x)
+        val sy = vp.toY(r.y)
+        val sw = r.w * scale
+        val sh = r.h * scale
+        val borderColor = if (slot.hasBox) GamePalette.SlotActive else GamePalette.SlotIdle
+        drawRoundRect(
+            color = borderColor.copy(alpha = if (slot.hasBox) 0.4f else 0.25f),
+            topLeft = Offset(sx, sy),
+            size = Size(sw, sh),
+            cornerRadius = CornerRadius(scale * 0.05f),
+        )
+        drawRoundRect(
+            color = borderColor,
+            topLeft = Offset(sx, sy),
+            size = Size(sw, sh),
+            cornerRadius = CornerRadius(scale * 0.05f),
+            style = Stroke(width = scale * 0.045f),
+        )
+        val valueText = slot.currentValue?.toString() ?: "?"
+        drawCenteredLabel(
+            textMeasurer = textMeasurer,
+            text = "${slot.def.label} = $valueText",
+            center = Offset(sx + sw * 0.5f, sy - scale * 0.98f),
+            color = if (slot.hasBox) GamePalette.SlotActive else GamePalette.LabelText,
+            fontSizeSp = (scale * 0.24f).coerceIn(10f, 16f),
+        )
+    }
+
     // Cajas empujables
     for (box in simulation.boxes) {
         val bx = vp.toX(box.x)

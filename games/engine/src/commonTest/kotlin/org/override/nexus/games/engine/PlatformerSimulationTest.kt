@@ -10,6 +10,7 @@ import org.override.nexus.games.engine.domain.PushableBoxDef
 import org.override.nexus.games.engine.domain.SignalEvaluator
 import org.override.nexus.games.engine.domain.TriggerDef
 import org.override.nexus.games.engine.domain.TriggerKind
+import org.override.nexus.games.engine.domain.ValueSlotDef
 import org.override.nexus.games.engine.domain.WorldDef
 import org.override.nexus.games.engine.domain.WorldMetrics
 import org.override.nexus.games.engine.math.Rect
@@ -128,6 +129,44 @@ class PlatformerSimulationTest {
     }
 
     @Test
+    fun valueSlotUpdatesVariableAndOpensDoorOnMatch() {
+        val world = WorldDef(
+            spawn = Vec2(1.0f, 6.0f),
+            platforms = listOf(PlatformDef(Rect(0f, 7f, 16f, 2f))),
+            boxes = listOf(PushableBoxDef("b5", "5", Rect(2.2f, 6.2f, 0.8f, 0.8f), value = 5)),
+            triggers = emptyList(),
+            valueSlots = listOf(ValueSlotDef("scale", "peso", "peso", Rect(3.4f, 6.76f, 1.4f, 0.24f))),
+            door = DoorDef("exit", Rect(14f, 5f, 1f, 2f), "ok"),
+        )
+        val evaluator = object : SignalEvaluator {
+            override fun evaluate(externalInputs: Map<String, Boolean>): Map<String, Boolean> =
+                externalInputs
+
+            override fun evaluate(
+                externalInputs: Map<String, Boolean>,
+                externalVars: Map<String, Int?>,
+            ): Map<String, Boolean> {
+                val peso = externalVars["peso"] ?: return mapOf("ok" to false)
+                return mapOf("ok" to (peso >= 5))
+            }
+        }
+        val sim = PlatformerSimulation(world, evaluator)
+        assertFalse(sim.isDoorOpen)
+
+        val events = mutableListOf<GameEvent>()
+        var steps = 0
+        while (!sim.isDoorOpen && steps < 90) {
+            sim.step(WorldMetrics.FIXED_DT, InputState(right = true))
+            events += sim.drainEvents()
+            steps++
+        }
+
+        assertTrue(sim.isDoorOpen)
+        assertEquals(5, sim.slotValues["peso"])
+        assertTrue(events.any { it is GameEvent.SlotValueChanged && it.value == 5 && it.variableName == "peso" })
+    }
+
+    @Test
     fun worldDefRoundTripsThroughJson() {
         val original = WorldDef(
             spawn = Vec2(1f, 6f),
@@ -135,6 +174,7 @@ class PlatformerSimulationTest {
             triggers = listOf(TriggerDef("a", "A", Rect(2f, 6f, 1f, 1f), TriggerKind.LEVER)),
             boxes = listOf(PushableBoxDef("box", "5", Rect(4f, 6f, 0.8f, 0.8f), value = 5)),
             bridges = listOf(BridgeDef("br", Rect(8f, 7f, 2f, 0.4f), "gate")),
+            valueSlots = listOf(ValueSlotDef("s1", "peso", "peso", Rect(6f, 6.76f, 1.4f, 0.24f), defaultValue = 0)),
             door = DoorDef("exit", Rect(14f, 5f, 1f, 2f), "gate"),
             worldWidth = 20f,
             worldHeight = 9f,

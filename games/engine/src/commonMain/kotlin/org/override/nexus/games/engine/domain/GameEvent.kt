@@ -14,6 +14,12 @@ sealed interface GameEvent {
     data class BoxMoved(val boxId: String) : GameEvent
     data class DoorStateChanged(val open: Boolean) : GameEvent
     data class BridgeStateChanged(val bridgeId: String, val active: Boolean) : GameEvent
+    data class SlotValueChanged(
+        val slotId: String,
+        val variableName: String,
+        val boxId: String?,
+        val value: Int?,
+    ) : GameEvent
     data object FellOut : GameEvent
     data object LevelCompleted : GameEvent
 }
