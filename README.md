@@ -1,104 +1,97 @@
-# Calabozos y Compuertas Mobile
+# Override Nexus
 
-![Imagen de la App](portada_logic.png)
+Plataformeo 2D educativo multiplataforma (Android e iOS) desarrollado con **Kotlin Multiplatform** y **Compose Multiplatform**, diseñado para enseñar los fundamentos de la lógica booleana, variables, comparaciones y decisiones condicionales a partir de los 8 años.
 
-Bienvenido al repositorio de Calabozos y Compuertas Mobile, una aplicación multiplataforma desarrollada con Kotlin Multiplatform Mobile (KMM) que ofrece una experiencia interactiva relacionada con el universo de Calabozos y Compuertas.
-
-## 📜 Descripción
-
-Calabozos y Compuertas Mobile es una aplicación diseñada para llevar la emoción y la lógica de los juegos de calabozos y el funcionamiento de las compuertas lógicas a tu dispositivo móvil. La aplicación parece estar dividida en varios módulos, incluyendo un libro de runas, un libro de lógica y un controlador, lo que sugiere una rica interacción y contenido educativo o de juego.
-
-## ✨ Características Principales
-
-* **Interfaz de Usuario Intuitiva:** Desarrollada con Jetpack Compose para Android y SwiftUI para iOS, ofreciendo una experiencia de usuario moderna y fluida.
-* **Lógica Compartida:** Gran parte de la lógica de negocio, incluyendo la gestión de estado y la navegación, está escrita en Kotlin y compartida entre Android e iOS gracias a KMM.
-* **Módulo de Libro de Runas:** Permite a los usuarios explorar e interactuar con un sistema de runas, posiblemente para aprender sobre ellas o utilizarlas en mecánicas de juego.
-* **Módulo de Libro de Lógica:** Introduce conceptos de compuertas lógicas, probablemente con tutoriales y ejemplos interactivos.
-* **Controlador Virtual:** Un módulo dedicado a un controlador, que podría ser un mando virtual para interactuar con otros componentes de la aplicación o un juego externo.
-* **Navegación Dinámica:** Sistema de navegación implementado para moverse entre las diferentes secciones y funcionalidades de la app.
-* **Recursos Compartidos:** Uso de recursos compartidos (imágenes, animaciones Lottie) para una apariencia consistente en ambas plataformas.
-
-## 🛠️ Tecnologías Utilizadas
-
-* **Kotlin Multiplatform Mobile (KMM):** Para compartir código Kotlin entre Android e iOS.
-* **Jetpack Compose (Material 3):** Para la interfaz de usuario de Android, utilizando los componentes más recientes de Material Design.
-* **SwiftUI:** Para la interfaz de usuario de iOS, aprovechando el framework declarativo de Apple.
-* **Kotlin Coroutines:** Para la gestión de operaciones asíncronas y concurrencia.
-* **Koin:** Para la inyección de dependencias, facilitando un código más modular y testeable.
-* **Navigation Compose:** Biblioteca de navegación para Kotlin Multiplatform, simplificando la gestión de pantallas y flujos.
-* **Lottie Compose:** Para integrar animaciones vectoriales de Lottie de forma nativa en Jetpack Compose.
-* **Kotlinx Serialization:** Para la serialización y deserialización de datos (ej. JSON).
-* **Kotlinx DateTime:** Para el manejo de fechas y horas de forma multiplataforma.
-* **Coil:** Para la carga de imágenes en Android, optimizada para Kotlin y Jetpack Compose.
-* **Android Splash Screen API:** Para una pantalla de inicio nativa y personalizable en Android.
-* **Gradle (Kotlin DSL):** Como sistema de construcción y gestión de dependencias del proyecto.
-
-## 🚀 Configuración e Instalación
-
-### Requisitos Previos
-
-* Android Studio (última versión recomendada)
-* Xcode (última versión recomendada)
-* Kotlin Multiplatform Mobile plugin para Android Studio
-* CocoaPods (para dependencias de iOS)
-
-### Pasos para Android
-
-1.  Clonar el repositorio:
-    ```bash
-    git clone https://github.com/OverrideLLC/Calabozos-Compuertas-Mobile
-    cd Calabozos-Compuertas-Mobile-master
-    ```
-2.  Abrir el proyecto en Android Studio.
-3.  Sincronizar el proyecto con los archivos Gradle.
-4.  Seleccionar la configuración de ejecución `composeApp` y un dispositivo/emulador Android.
-5.  Ejecutar la aplicación.
-
-### Pasos para iOS
-
-1.  Asegurarse de tener CocoaPods instalado:
-    ```bash
-    sudo gem install cocoapods
-    ```
-2.  Navegar al directorio `iosApp`:
-    ```bash
-    cd iosApp
-    ```
-3.  Instalar las dependencias de Pods:
-    ```bash
-    pod install
-    ```
-    (Si `pod install` falla, prueba `pod deintegrate` y luego `pod install --repo-update`)
-4.  Abrir el archivo `.xcworkspace` (ej. `iosApp.xcworkspace`) en Xcode.
-5.  Seleccionar un simulador o dispositivo iOS.
-6.  Ejecutar la aplicación desde Xcode.
-
-## 🎮 Uso
-
-Una vez instalada, abre la aplicación "Calabozos y Compuertas". Serás recibido por una pantalla de inicio desde donde podrás navegar a las diferentes secciones:
-
-* **Libro de Runas:** Explora el catálogo de runas, aprende sobre sus significados y usos.
-* **Libro de Lógica:** Sumérgete en el mundo de las compuertas lógicas con tutoriales interactivos.
-* **Controlador:**
-
-La aplicación utiliza una interfaz táctil intuitiva. Sigue las instrucciones en pantalla y los tutoriales para una mejor experiencia.
-
-## 🤝 Contribuciones
-
-Las contribuciones son bienvenidas. Si deseas contribuir a este proyecto, por favor sigue estos pasos:
-
-1.  Haz un Fork del proyecto.
-2.  Crea una nueva rama para tu feature (`git checkout -b feature/AmazingFeature`).
-3.  Realiza tus cambios y haz commit (`git commit -m 'Add some AmazingFeature'`).
-4.  Haz Push a la rama (`git push origin feature/AmazingFeature`).
-5.  Abre un Pull Request.
-
-Por favor, asegúrate de que tu código sigue las guías de estilo del proyecto y que todas las pruebas pasan.
-
-## 📄 Licencia
-
-Este proyecto está distribuido bajo la Licencia Propia de Override. Consulta el archivo `LICENSE` para más detalles.
+- **Repositorio:** [OverrideLLC/Override-Nexus](https://github.com/OverrideLLC/Override-Nexus)
+- **Paquete base / Bundle ID:** `org.override.nexus`
+- **Documentación de diseño:**
+  - [CONTENIDO_EDUCATIVO.md](CONTENIDO_EDUCATIVO.md) — conceptos de programación y lógica que abarca el proyecto.
+  - [PROPUESTA_NARRATIVA.md](PROPUESTA_NARRATIVA.md) — enfoque pedagógico y progresión en 4 alas.
 
 ---
 
-Desarrollado con ❤️ por OverrideLLC.
+## Arquitectura de módulos
+
+El proyecto sigue **Clean Architecture** y separa responsabilidades en módulos KMP pequeños y mantenibles:
+
+```text
+OverrideNexus/
+├── androidApp/          # Punto de entrada Android (MainActivity, AppMain, splash, íconos)
+├── composeApp/          # Librería KMP raíz, Navigation 3, DI (Koin) y framework ComposeApp (iOS)
+├── iosApp/              # Proyecto Xcode que consume el framework ComposeApp
+├── shared/              # Contratos y utilidades comunes entre app y juegos
+├── resources/           # Recursos compartidos de Compose (sprites, fuentes, sonidos)
+└── games/
+    ├── (raíz)           # :games — Salas, renderizadores por capa, GameViewModel y GameScreen
+    ├── engine/          # :games:engine — Motor 2D reutilizable (física AABB, cámara, partículas, input)
+    └── logic/           # :games:logic — Motor lógico puro en Kotlin (compuertas, latch, comparaciones)
+```
+
+### Flujo de dependencias
+
+- `:androidApp` → `:composeApp`
+- `:composeApp` → `:games`, `:shared`, `:resources`
+- `:games` → `:games:engine`, `:games:logic`, `:shared`, `:resources`
+- `:games:engine` → `:resources` *(desacoplado de la lógica mediante `SignalEvaluator`)*
+- `:games:logic` → Kotlin puro *(sin Compose ni dependencias de física)*
+
+---
+
+## Stack tecnológico
+
+- **Gradle:** `9.7.1` · **AGP:** `9.4.1` · **Kotlin:** `2.5.0`
+- **Compose Multiplatform:** `1.13.0` (`compileSdk 37`, `targetSdk 36`, `minSdk 29`, targets `android`, `iosArm64`, `iosSimulatorArm64`)
+- **Navegación:** Navigation 3 Multiplatform (`navigation3-ui 1.2.0` + `lifecycle-viewmodel-navigation3 2.11.0`)
+- **DI:** Koin `4.2.2` (`koin-compose-viewmodel`, `koin-compose-navigation3`)
+- **Utilidades:** `kotlinx-coroutines 1.11.0`, `kotlinx-serialization-json 1.13.0`, `kotlinx-collections-immutable 0.5.2`
+- **Audio:** AndroidX Media3 ExoPlayer `1.11.2` (Android) / `AVFoundation` (iOS)
+
+---
+
+## Estado actual (prototipo jugable)
+
+El motor 2D (`:games:engine`) incluye *fixed timestep* a 60 Hz, aceleración/fricción suave, salto variable, *coyote time*, *jump buffer*, plataformas *one-way*, cajas empujables, puentes controlados por señal, cámara con *screen shake*, emisor de partículas, animador de sprites (`SpriteAnimator`), cola de eventos (`GameEvent`) y entrada unificada multitáctil + teclado.
+
+Salas de prototipo incluidas en `:games`:
+
+1. **Sala 1 (`OR`)** — dos palancas; con una o ambas se abre la puerta.
+2. **Sala 2 (`XOR`)** — inician ambas encendidas; solo abre con una encendida y la otra apagada.
+3. **Sala 3 (`LATCH`)** — placas `ON` / `OFF`; el estado se memoriza tras soltar la placa.
+4. **Sala 4 (`AND`)** — caja empujable sobre placa `A` + palanca `B` para activar el puente y la puerta.
+
+---
+
+## Cómo compilar y probar
+
+### Clonar
+
+```bash
+git clone git@github.com:OverrideLLC/Override-Nexus.git
+cd Override-Nexus
+```
+
+### Android (compilar y correr tests unitarios)
+
+```bash
+./gradlew :games:logic:testAndroidHostTest :games:engine:testAndroidHostTest :androidApp:compileDebugKotlin
+```
+
+### Controles en emulador / teclado físico
+
+- **Moverse:** `←` / `→` o `A` / `D`
+- **Saltar:** `Espacio`, `W` o `↑`
+- **Usar palanca:** `E` o `Enter`
+
+En móvil, los controles en pantalla son multitáctiles (`←`, `→`, `Usar`, `Saltar`).
+
+### iOS
+
+1. Abre `iosApp/iosApp.xcodeproj` en Xcode.
+2. Selecciona un simulador ARM64 (`iosSimulatorArm64`) o un dispositivo físico (`iosArm64`).
+3. Ejecuta el proyecto (Xcode invoca `:composeApp:embedAndSignAppleFrameworkForXcode`).
+
+---
+
+## Licencia
+
+Distribuido bajo la licencia definida en [LICENCE.md](LICENCE.md).

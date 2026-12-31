@@ -1,4 +1,4 @@
-rootProject.name = "Book"
+rootProject.name = "OverrideNexus"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -28,12 +28,10 @@ dependencyResolutionManagement {
     }
 }
 
+include(":androidApp")
 include(":composeApp")
 include(":resources")
-include(":runes_book")
-include(":controller")
 include(":shared")
-include(":logic_book")
-include(":feature")
-include(":feature:start")
-include(":feature:dashboard")
+include(":games")
+include(":games:engine")
+include(":games:logic")
