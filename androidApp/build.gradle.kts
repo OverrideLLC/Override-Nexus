@@ -5,7 +5,11 @@ plugins {
 
 android {
     namespace = "org.override.nexus"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "org.override.nexus"
